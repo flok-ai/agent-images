@@ -41,7 +41,7 @@ Runtime/platform work remains:
 |---|---|---|
 | Goose | 1.61.1 | Headless agent runtime; inherited from the pinned upstream image. |
 | Python | 3.12.16 | Python tasks and virtual environments via `venv`. |
-| uv | 0.9.4 | Python package and environment tooling. |
+| uv | 0.13.13 | Python package and environment tooling. |
 | Node | 24.23.0 | Latest LTS verified on 2026-12-04; JavaScript runtime. |
 | npm / npx | 11.21.3 | Bundled Node package manager and package runner. |
 | TypeScript | 5.9.3 | TypeScript compiler (`tsc`). |

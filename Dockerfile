@@ -13,7 +13,7 @@ RUN ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 ARG GH_VERSION=2.106.1
-ARG UV_VERSION=0.9.4
+ARG UV_VERSION=0.13.13
 ARG TYPESCRIPT_VERSION=5.9.3
 ARG TSX_VERSION=4.23.15
 ARG TERRAFORM_VERSION=1.17.3
