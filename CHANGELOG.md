@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-04
+
+Make available in the image.
+
+### Added
+
+- `make` (Debian package only, no compiler toolchain), so agent steps can run repositories that use Makefiles.
+
 ## [0.3.0] - 2026-12-04
 
 Dependency upgrades, Terraform CLI and versioned image tags.
@@ -45,6 +53,7 @@ Initial release: the shared `agent-base` image used by every agent step in the c
 
 - Mounted shared GitHub token (PAT) support: GitHub access now comes only from the token broker ([#13](https://github.com/julie-ng/ai-native-sdlc-agent-images/pull/13)).
 
+[0.4.0]: https://github.com/flok-ai/agent-images/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/flok-ai/agent-images/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/julie-ng/ai-native-sdlc-agent-images/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/julie-ng/ai-native-sdlc-agent-images/releases/tag/v0.1.0
