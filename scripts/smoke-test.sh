@@ -21,6 +21,7 @@ tsx --version
 gh --version
 terraform version
 jq --version
+make --version
 rg --version
 git --version
 gpg --version
