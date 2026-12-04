@@ -16,6 +16,7 @@ ARG GH_VERSION=2.106.1
 ARG UV_VERSION=0.9.4
 ARG TYPESCRIPT_VERSION=5.9.3
 ARG TSX_VERSION=4.23.15
+ARG TERRAFORM_VERSION=1.17.3
 RUN --mount=type=bind,source=scripts/install-tools.sh,target=/tmp/install-tools.sh \
     sh /tmp/install-tools.sh
 

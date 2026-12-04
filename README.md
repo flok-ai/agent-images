@@ -47,13 +47,14 @@ Runtime/platform work remains:
 | TypeScript | 5.9.3 | TypeScript compiler (`tsc`). |
 | tsx | 4.23.15 | Run TypeScript files directly. |
 | gh | 2.106.1 | GitHub CLI for issues, pull requests and API access. |
+| Terraform | 1.17.3 | Terraform CLI; release zip checksum-verified at build. No cloud credentials or provider config baked in. |
 
 Version and build notes:
 
 - Node follows the [latest LTS release](https://nodejs.org/en/about/previous-releases), pinned to a concrete version and image digest; [official release index](https://nodejs.org/dist/index.json). Upgrade deliberately rather than floating with each build.
 - Goose follows the historical spike. Python 3.12 and the other tool versions are initial defaults, customizable later; no claim that every component is the latest or security-approved version.
 - Python and Node come from pinned official distribution images. System tools include git, GPG, curl, jq and ripgrep from Debian packages.
-- Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; release archives are version-pinned but not checksum-verified. Builds are not fully reproducible.
+- Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
 - The build-context allowlist excludes Git metadata, credentials, handoffs and unrelated local files. It does not audit upstream images.
 
 The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](docs/base-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.

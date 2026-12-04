@@ -19,6 +19,7 @@ npm --version
 tsc --version
 tsx --version
 gh --version
+terraform version
 jq --version
 rg --version
 git --version
