@@ -39,14 +39,14 @@ Runtime/platform work remains:
 
 | Component | Version | Description |
 |---|---|---|
-| Goose | 1.48.0 | Headless agent runtime; inherited from the pinned upstream image. |
-| Python | 3.12.12 | Python tasks and virtual environments via `venv`. |
+| Goose | 1.61.1 | Headless agent runtime; inherited from the pinned upstream image. |
+| Python | 3.12.16 | Python tasks and virtual environments via `venv`. |
 | uv | 0.9.4 | Python package and environment tooling. |
-| Node | 24.22.1 | Latest LTS verified on 2026-10-22; JavaScript runtime. |
-| npm / npx | 11.19.1 | Bundled Node package manager and package runner. |
+| Node | 24.23.0 | Latest LTS verified on 2026-12-04; JavaScript runtime. |
+| npm / npx | 11.21.3 | Bundled Node package manager and package runner. |
 | TypeScript | 5.9.3 | TypeScript compiler (`tsc`). |
-| tsx | 4.20.6 | Run TypeScript files directly. |
-| gh | 2.99.0 | GitHub CLI for issues, pull requests and API access. |
+| tsx | 4.23.15 | Run TypeScript files directly. |
+| gh | 2.106.1 | GitHub CLI for issues, pull requests and API access. |
 
 Version and build notes:
 
