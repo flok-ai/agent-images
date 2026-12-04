@@ -78,7 +78,7 @@ The current AMD64 image measures **0.956 GB** uncompressed. Build measurements a
 
 ## Publishing
 
-Images are published to Azure Container Registry when changes are pushed to `main`.
+Images are published to Azure Container Registry when changes are pushed to `main`; pushing a semver tag such as `v0.3.0` adds the matching `0.3.0` tag to the image already published from that commit.
 
 ## Runtime secrets and Git setup
 

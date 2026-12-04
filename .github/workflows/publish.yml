@@ -3,6 +3,7 @@ name: Publish agent image
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions: {}
@@ -13,8 +14,8 @@ concurrency:
 
 jobs:
   publish:
-    # Manual dispatch can select other refs; publishing is restricted to main.
-    if: github.ref == 'refs/heads/main'
+    # Manual dispatch can select other refs; publishing is restricted to main and version tags.
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -23,12 +24,21 @@ jobs:
     env:
       AZURE_ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
     steps:
+      # main: build once, check, then push `sha-<commit>` and `latest`.
       - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/main'
         with:
           persist-credentials: false
       - name: Build AMD64 image
-        run: docker build --platform linux/amd64 -t agent-base:check .
+        if: github.ref == 'refs/heads/main'
+        run: |
+          image="$AZURE_ACR_NAME.azurecr.io/agent-base"
+          docker build --platform linux/amd64 \
+            -t agent-base:check \
+            -t "$image:sha-$GITHUB_SHA" \
+            -t "$image:latest" .
       - name: Check runtime
+        if: github.ref == 'refs/heads/main'
         run: |
           docker run --rm --network none --platform linux/amd64 agent-base:check sh /usr/local/bin/agent-image-smoke-test
           docker run --rm -i --network none --platform linux/amd64 agent-base:check python3 - < scripts/check-runtime-config.py
@@ -40,12 +50,25 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Push image
-        shell: bash
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           az acr login --name "$AZURE_ACR_NAME"
           image="$AZURE_ACR_NAME.azurecr.io/agent-base"
-          docker tag agent-base:check "$image:sha-$GITHUB_SHA"
-          docker tag agent-base:check "$image:latest"
           docker push "$image:sha-$GITHUB_SHA"
           docker push "$image:latest"
+
+      # version tag: no rebuild. Re-tag the image already published for this
+      # commit, so the release is the exact image that passed the checks.
+      # `latest` is not touched.
+      - name: Tag published image with the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          az acr login --name "$AZURE_ACR_NAME"
+          image="$AZURE_ACR_NAME.azurecr.io/agent-base"
+          docker pull "$image:sha-$GITHUB_SHA"
+          docker tag "$image:sha-$GITHUB_SHA" "$image:${TAG_NAME#v}"
+          docker push "$image:${TAG_NAME#v}"
