@@ -41,21 +41,22 @@ Runtime/platform work remains:
 
 | Component | Version | Description |
 |---|---|---|
-| Goose | 1.48.0 | Headless agent runtime; inherited from the pinned upstream image. |
-| Python | 3.12.12 | Python tasks and virtual environments via `venv`. |
-| uv | 0.9.4 | Python package and environment tooling. |
-| Node | 24.22.1 | Latest LTS verified on 2026-10-22; JavaScript runtime. |
-| npm / npx | 11.19.1 | Bundled Node package manager and package runner. |
+| Goose | 1.61.1 | Headless agent runtime; inherited from the pinned upstream image. |
+| Python | 3.12.16 | Python tasks and virtual environments via `venv`. |
+| uv | 0.13.13 | Python package and environment tooling. |
+| Node | 24.23.0 | Latest LTS verified on 2026-12-04; JavaScript runtime. |
+| npm / npx | 11.21.3 | Bundled Node package manager and package runner. |
 | TypeScript | 5.9.3 | TypeScript compiler (`tsc`). |
-| tsx | 4.20.6 | Run TypeScript files directly. |
-| gh | 2.99.0 | GitHub CLI for issues, pull requests and API access. |
+| tsx | 4.23.15 | Run TypeScript files directly. |
+| gh | 2.106.1 | GitHub CLI for issues, pull requests and API access. |
+| Terraform | 1.17.3 | Terraform CLI; release zip checksum-verified at build. No cloud credentials or provider config baked in. |
 
 Version and build notes:
 
 - Node follows the [latest LTS release](https://nodejs.org/en/about/previous-releases), pinned to a concrete version and image digest; [official release index](https://nodejs.org/dist/index.json). Upgrade deliberately rather than floating with each build.
 - Goose follows the historical spike. Python 3.12 and the other tool versions are initial defaults, customizable later; no claim that every component is the latest or security-approved version.
 - Python and Node come from pinned official distribution images. System tools include git, GPG, curl, jq and ripgrep from Debian packages.
-- Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; release archives are version-pinned but not checksum-verified. Builds are not fully reproducible.
+- Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
 - The build-context allowlist excludes Git metadata, credentials, handoffs and unrelated local files. It does not audit upstream images.
 
 The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](docs/base-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.

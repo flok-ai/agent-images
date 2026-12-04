@@ -1,0 +1,30 @@
+name: Build check
+
+# Build and smoke-test the image on pull requests. Never logs in to a
+# registry or publishes; publishing stays in publish.yml on main.
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build AMD64 image
+        run: docker build --platform linux/amd64 -t agent-base:check .
+      - name: Check runtime
+        run: |
+          docker run --rm --network none --platform linux/amd64 agent-base:check sh /usr/local/bin/agent-image-smoke-test
+          docker run --rm -i --network none --platform linux/amd64 agent-base:check python3 - < scripts/check-runtime-config.py
+          docker run --rm -i --network none --platform linux/amd64 -v "$PWD/scripts/stub-token-broker.js:/tmp/stub-token-broker.js:ro" agent-base:check sh -s < scripts/check-entrypoint.sh
