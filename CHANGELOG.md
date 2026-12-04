@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+Dependency upgrades, Terraform CLI and versioned image tags.
+
+### Added
+
+- Terraform CLI 1.17.3 in the image, with the release zip verified against a pinned sha256 ([#24](https://github.com/flok-ai/agent-images/pull/24)).
+- Pull request build check: builds the AMD64 image and runs the offline runtime checks without publishing ([#24](https://github.com/flok-ai/agent-images/pull/24)).
+- Semver image tags: pushing a `vMAJOR.MINOR.PATCH` git tag adds the matching `MAJOR.MINOR.PATCH` tag to the image already published for that commit, without rebuilding or moving `latest` ([#25](https://github.com/flok-ai/agent-images/pull/25)).
+
+### Changed
+
+- Goose 1.48.0 to 1.61.1, Python 3.12.12 to 3.12.16, Node 24.22.1 to 24.23.0 (npm 11.21.3), uv 0.9.4 to 0.13.13, gh 2.99.0 to 2.106.1 and tsx 4.20.6 to 4.23.15 ([#24](https://github.com/flok-ai/agent-images/pull/24)). TypeScript stays at 5.9.3.
+- Image publishing workflow hardened ([#20](https://github.com/flok-ai/agent-images/pull/20)).
+
 ## [0.2.0] - 2026-11-20
 
 Relicensed for the move to [flok](https://github.com/flok-ai).
@@ -30,5 +45,6 @@ Initial release: the shared `agent-base` image used by every agent step in the c
 
 - Mounted shared GitHub token (PAT) support: GitHub access now comes only from the token broker ([#13](https://github.com/julie-ng/ai-native-sdlc-agent-images/pull/13)).
 
+[0.3.0]: https://github.com/flok-ai/agent-images/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/julie-ng/ai-native-sdlc-agent-images/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/julie-ng/ai-native-sdlc-agent-images/releases/tag/v0.1.0
