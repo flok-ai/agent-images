@@ -55,7 +55,7 @@ Version and build notes:
 
 - Node follows the [latest LTS release](https://nodejs.org/en/about/previous-releases), pinned to a concrete version and image digest; [official release index](https://nodejs.org/dist/index.json). Upgrade deliberately rather than floating with each build.
 - Goose follows the historical spike. Python 3.12 and the other tool versions are initial defaults, customizable later; no claim that every component is the latest or security-approved version.
-- Python and Node come from pinned official distribution images. System tools include git, GPG, curl, jq and ripgrep from Debian packages.
+- Python and Node come from pinned official distribution images. System tools include git, GPG, curl, jq, make and ripgrep from Debian packages (`make` only, no compiler toolchain).
 - Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
 - The build-context allowlist excludes Git metadata, credentials, handoffs and unrelated local files. It does not audit upstream images.
 

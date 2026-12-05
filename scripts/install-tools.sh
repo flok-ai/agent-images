@@ -3,7 +3,7 @@ set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
-  bash ca-certificates curl git gnupg jq ripgrep unzip \
+  bash ca-certificates curl git gnupg jq make ripgrep unzip \
   libstdc++6 libgcc-s1 libbz2-1.0 libffi8 libexpat1 liblzma5 \
   libsqlite3-0 libreadline8 zlib1g libssl3
 rm -rf /var/lib/apt/lists/*
