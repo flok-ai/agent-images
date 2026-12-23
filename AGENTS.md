@@ -7,7 +7,7 @@ Project-specific instructions for any agent working in this repository, alongsid
 - Dockerfiles and supporting assets for headless agent images. Shared image name: **`agent-base`**; an organization/registry prefix is separate.
 - Shared base first; later role images inherit from it and differ in baked skills and labels. Do not invent role contents or implement them unasked.
 - Cloud runtime: Goose calls model providers; no Claude Code, Codex CLI or ACP adapters added to the base.
-- Provider/model selection comes from runtime environment variables. No baked provider/model defaults or interactive configuration.
+- Provider/model selection comes from runtime environment variables. No baked `config.yaml`, provider/model defaults or interactive configuration. Provider definitions in `providers/` may be baked: they describe how to reach a provider, never which one a run uses.
 - Deployment target: `linux/amd64`, including when building on an ARM64 development machine. Runtime user: `goose`, UID 1000.
 - GitHub-only demo: use `gh`; do not add GitLab tooling.
 - Python and Node belong in the shared base; exact versions and additional tools are implementation defaults to document, not permanent architecture decisions.

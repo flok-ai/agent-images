@@ -6,6 +6,9 @@ test -w /workspace
 test -w "$HOME/.local/state/goose/logs"
 test -w "$HOME/.local/share/goose"
 test ! -f "$HOME/.config/goose/config.yaml"
+provider="$HOME/.config/goose/custom_providers/vercel_ai_gateway_cached.json"
+test ! -w "$provider"
+python3 -c "import json, sys; assert json.load(open(sys.argv[1]))[\"name\"] == \"vercel_ai_gateway_cached\"" "$provider"
 if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
   echo 'FAIL: runtime user can sudo' >&2
   exit 1

@@ -8,7 +8,7 @@ Shared base for headless Goose agents in the [flok](https://github.com/flok-ai).
 - **Base:** official Goose on Debian 12. [ADR-001](architecture/decisions/001-agent-base-image.md) records the choice and historical size comparison.
 - **Target:** `linux/amd64`; development hosts may be ARM64.
 - **Runtime:** `goose`, UID/GID 1000; home `/home/goose`; working directory `/workspace`; no usable sudo.
-- **Configuration:** provider/model and secrets arrive at runtime. No baked `config.yaml` or automatic model invocation.
+- **Configuration:** provider/model and secrets arrive at runtime. No baked `config.yaml` or automatic model invocation. Goose provider definitions are baked in; see [Provider definitions](#provider-definitions).
 - **Default command:** `bash`, with runtime secret setup before command execution.
 - **Demo scope:** GitHub only. Role images and skills are later work; no images published yet.
 
@@ -75,6 +75,14 @@ The current AMD64 image measures **0.956 GB** uncompressed. Build measurements a
 | 2026-11-10 issue #7 | Load optional CSI files at startup; keep credentials out of image layers and use a fresh private GPG home to select only the mounted signing key. |
 | 2026-11-19 issue #10 | Get the GitHub token from the token broker (`GH_TOKEN_BROKER_URL`) using the projected ServiceAccount token. The broker takes precedence; the mounted PAT path stays for one release so this can merge before the workflow switches, then is removed. MVP: no retry or refresh, since installation tokens outlast an agent step. |
 | 2026-11-20 issue #12 | Remove mounted GitHub PAT support after the workflow switched to the broker and the infrastructure removed the PAT mount. |
+| 2026-12-23 issue #31 | Bake the `vercel_ai_gateway_cached` provider definition into the image as the default, replacing the ConfigMap in flok-ai/workflows (flok-ai/workflows#38). Every run of the image gets gateway caching without fetching or copying the file. The definition does not select a provider or model. |
+
+## Provider definitions
+
+`providers/vercel_ai_gateway_cached.json` is copied to `/home/goose/.config/goose/custom_providers/`, root-owned and read-only. goose loads every `*.json` there. It defines `vercel_ai_gateway_cached`: Vercel AI Gateway with automatic prompt caching (`caching: "auto"`) for the listed Claude models. OpenAI models use their native caching. A run uses it only when `GOOSE_PROVIDER=vercel_ai_gateway_cached`.
+
+- **Adding a model:** add an entry with the model ID as `name` and its context window as `context_limit`, from the [AI Gateway model list](https://ai-gateway.vercel.sh/v1/models). Add the caching `request_params` only for Claude models. Declare every model a workflow uses: goose can fall back to 128,000 tokens for undeclared models. Then release the image.
+- **Overriding for one run:** mount a file at `/home/goose/.config/goose/custom_providers/vercel_ai_gateway_cached.json`. It replaces the baked file for that container, for example to try a model before the next release. Add the model here afterwards; do not keep an override as the default.
 
 ## Publishing
 

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The `vercel_ai_gateway_cached` goose provider definition, baked in at `/home/goose/.config/goose/custom_providers/`, moved from flok-ai/workflows ([#31](https://github.com/flok-ai/agent-images/issues/31)). It enables gateway prompt caching for the listed Claude models. It does not select a provider or model.
+
 ## [0.4.0] - 2026-12-04
 
 Make available in the image.

@@ -28,10 +28,13 @@ RUN set -eu; \
     chown -R goose:goose /workspace /home/goose
 
 COPY --chown=goose:goose recipes/ /recipes/
+# Provider definitions only: GOOSE_PROVIDER and GOOSE_MODEL still select at runtime.
+# Root-owned and read-only; a workflow can override a file by mounting one at the same path.
+COPY --chmod=644 providers/vercel_ai_gateway_cached.json /home/goose/.config/goose/custom_providers/
 COPY scripts/smoke-test.sh /usr/local/bin/agent-image-smoke-test
 COPY --chmod=755 scripts/agent-entrypoint.sh /usr/local/bin/agent-entrypoint
 WORKDIR /workspace
 USER goose
-# No provider, model, or credential defaults. Select these at runtime.
+# No provider, model, or credential selected by default. Select these at runtime.
 ENTRYPOINT ["/usr/local/bin/agent-entrypoint"]
 CMD ["bash"]

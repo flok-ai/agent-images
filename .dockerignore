@@ -6,3 +6,5 @@
 !scripts/agent-entrypoint.sh
 !recipes/
 !recipes/smoke-test.yaml
+!providers/
+!providers/vercel_ai_gateway_cached.json
