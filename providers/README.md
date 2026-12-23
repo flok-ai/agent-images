@@ -61,4 +61,4 @@ The tables are a pricing snapshot in USD per million tokens. Prompt ranges count
 | `google/gemini-4-neon` | Complex debugging and architectural PR review | 1,000,000 | 3.00 | 15.00 | 0.15 | — |
 | `google/gemini-4-carbon` | Multi-file refactors and long-running engineering tasks | 1,000,000 | 4.00 | 20.00 | 0.20 | — |
 
-Gemini Decision 2 returns structured decisions through the Decisions API and generates zero output tokens. [Vercel Gemini Decision 2 guide](https://vercel.com/i/what-is-gemini-decision-2)
+Gemini Decision 2 (not used as of 23.12.2026) returns structured decisions through the Decisions API and generates zero output tokens. [Vercel Gemini Decision 2 guide](https://vercel.com/i/what-is-gemini-decision-2)
