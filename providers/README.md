@@ -7,9 +7,9 @@ Because Anthropic requires explicit prompt-cache markers, we need a provider con
 ## Pricing Tables
 
 > [!IMPORTANT]
-> The prices below were last checked on 23 December 2026.
+> This information was compiled on 23 December 2026 using the non-promotional prices published at the time.
 
-The tables are a pricing snapshot in USD per million tokens. Prompt ranges count input tokens per request, and a dash indicates no separate cache-write rate in the catalog. Check the latest rates when reviewing the allow list. See [Vercel AI Gateway model catalog](https://ai-gateway.vercel.sh/v1/models).
+The tables are a pricing snapshot in USD per million tokens. Prompt ranges count input tokens per request. A dash indicates the catalog publishes no separate rate for that field. Check the latest rates when reviewing the allow list. See [Vercel AI Gateway model catalog](https://ai-gateway.vercel.sh/v1/models).
 
 ### Anthropic
 
@@ -27,7 +27,7 @@ The tables are a pricing snapshot in USD per million tokens. Prompt ranges count
 | `anthropic/claude-haiku-5.5` | ≤ 100,000 | 0.10 | 0.50 | 0.01 | 0.125 |
 | `anthropic/claude-haiku-5.5` | ≥ 100,001 | 0.50 | 2.50 | 0.05 | 0.625 |
 
-## OpenAI
+### OpenAI
 
 | Model ID | Prompt tokens | Input | Output | Cache read | Cache write |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -50,3 +50,15 @@ The tables are a pricing snapshot in USD per million tokens. Prompt ranges count
 
 > [!IMPORTANT]
 > The GPT Astra rows are included for **pricing reference ONLY**.
+
+### Google
+
+| Model ID | Use cases | Context window | Input | Output | Cache read | Cache write |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `google/gemini-helium` | Scoped coding tasks, focused PR and security reviews | 1,048,576 | 1.50 | 7.50 | 0.075 | — |
+| `google/gemini-3.8-flash` | Fast diff summaries, style checks, and lint report summaries | 1,000,000 | 1.50 | 7.50 | 0.15 | — |
+| `google/gemini-decision-2` | PR triage, workflow routing, and rubric-based checks | 262,144 | 0.10 | 0.00 | — | — |
+| `google/gemini-4-neon` | Complex debugging and architectural PR review | 1,000,000 | 3.00 | 15.00 | 0.15 | — |
+| `google/gemini-4-carbon` | Multi-file refactors and long-running engineering tasks | 1,000,000 | 4.00 | 20.00 | 0.20 | — |
+
+Gemini Decision 2 returns structured decisions through the Decisions API and generates zero output tokens. [Vercel Gemini Decision 2 guide](https://vercel.com/i/what-is-gemini-decision-2)
