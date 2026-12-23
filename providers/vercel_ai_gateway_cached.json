@@ -111,6 +111,22 @@
           }
         }
       }
+    },
+    {
+      "name": "google/gemini-helium",
+      "context_limit": 250000
+    },
+    {
+      "name": "google/gemini-3.8-flash",
+      "context_limit": 250000
+    },
+    {
+      "name": "google/gemini-4-neon",
+      "context_limit": 250000
+    },
+    {
+      "name": "google/gemini-4-carbon",
+      "context_limit": 250000
     }
   ]
 }
