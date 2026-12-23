@@ -25,13 +25,19 @@ RUN --mount=type=bind,source=scripts/install-tools.sh,target=/tmp/install-tools.
 RUN set -eu; \
     mkdir -p /workspace /home/goose/.config/goose \
       /home/goose/.local/state/goose/logs /home/goose/.local/share/goose; \
-    chown -R goose:goose /workspace /home/goose
+    chown -R goose:goose /workspace /home/goose; \
+    install -d -o root -g root -m 0755 /home/goose/.config/goose/custom_providers
 
 COPY --chown=goose:goose recipes/ /recipes/
+# Provider definitions only: GOOSE_PROVIDER and GOOSE_MODEL still select at runtime.
+# Root-owned and read-only; a workflow can override a file by mounting one at the same path.
+# Pre-create the directory above so COPY applies mode 0644 only to the file.
+COPY --chmod=644 providers/vercel_ai_gateway_cached.json /home/goose/.config/goose/custom_providers/
 COPY scripts/smoke-test.sh /usr/local/bin/agent-image-smoke-test
 COPY --chmod=755 scripts/agent-entrypoint.sh /usr/local/bin/agent-entrypoint
+COPY --chmod=755 scripts/is-model-allowed.sh /usr/local/bin/is-model-allowed
 WORKDIR /workspace
 USER goose
-# No provider, model, or credential defaults. Select these at runtime.
+# No provider, model, or credential selected by default. Select these at runtime.
 ENTRYPOINT ["/usr/local/bin/agent-entrypoint"]
 CMD ["bash"]

@@ -6,6 +6,15 @@ test -w /workspace
 test -w "$HOME/.local/state/goose/logs"
 test -w "$HOME/.local/share/goose"
 test ! -f "$HOME/.config/goose/config.yaml"
+provider="$HOME/.config/goose/custom_providers/vercel_ai_gateway_cached.json"
+test ! -w "$provider"
+python3 -c "import json, sys; assert json.load(open(sys.argv[1]))[\"name\"] == \"vercel_ai_gateway_cached\"" "$provider"
+GOOSE_PROVIDER=vercel_ai_gateway_cached GOOSE_MODEL=anthropic/claude-sonnet-5.5 is-model-allowed
+GOOSE_PROVIDER=vercel_ai_gateway_cached GOOSE_MODEL=google/gemini-helium is-model-allowed
+if GOOSE_PROVIDER=vercel_ai_gateway_cached GOOSE_MODEL=anthropic/unlisted-smoke-test-model is-model-allowed 2>/dev/null; then
+  echo 'FAIL: model check allowed an unlisted Anthropic model' >&2
+  exit 1
+fi
 if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
   echo 'FAIL: runtime user can sudo' >&2
   exit 1
