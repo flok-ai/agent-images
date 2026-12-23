@@ -35,6 +35,7 @@ COPY --chown=goose:goose recipes/ /recipes/
 COPY --chmod=644 providers/vercel_ai_gateway_cached.json /home/goose/.config/goose/custom_providers/
 COPY scripts/smoke-test.sh /usr/local/bin/agent-image-smoke-test
 COPY --chmod=755 scripts/agent-entrypoint.sh /usr/local/bin/agent-entrypoint
+COPY --chmod=755 scripts/is-model-allowed.sh /usr/local/bin/is-model-allowed
 WORKDIR /workspace
 USER goose
 # No provider, model, or credential selected by default. Select these at runtime.

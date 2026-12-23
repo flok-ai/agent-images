@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `is-model-allowed` preflight command to check that a selected Anthropic model has automatic prompt caching configured.
+
 - The `vercel_ai_gateway_cached` goose provider definition, baked in at `/home/goose/.config/goose/custom_providers/`, moved from flok-ai/workflows ([#31](https://github.com/flok-ai/agent-images/issues/31)). It enables gateway prompt caching for the listed Claude models. It does not select a provider or model.
 
 ## [0.4.0] - 2026-12-04

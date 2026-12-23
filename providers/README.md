@@ -2,7 +2,7 @@
 
 This image uses [Vercel's AI Gateway](https://vercel.com/ai-gateway) as a centralized OpenAI-compatible endpoint.
 
-Because Anthropic requires explicit prompt-cache markers, we need a provider configuration file setting `caching: "auto"` so that Vercel adds the markers. To control costs, the [vercel_ai_gateway_cached.json](vercel_ai_gateway_cached.json) file will also be used as an allow list for Anthropic models.
+Because Anthropic requires explicit prompt-cache markers, we set `caching: "auto"` so Vercel adds them. The image’s `is-model-allowed` preflight reads the provider JSON and rejects Anthropic selections without that setting. [Provider configuration](vercel_ai_gateway_cached.json)
 
 ## Pricing Tables
 

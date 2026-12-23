@@ -4,6 +4,7 @@
 !scripts/install-tools.sh
 !scripts/smoke-test.sh
 !scripts/agent-entrypoint.sh
+!scripts/is-model-allowed.sh
 !recipes/
 !recipes/smoke-test.yaml
 !providers/
