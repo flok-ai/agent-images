@@ -4,11 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
 ### Added
 
-- `is-model-allowed` preflight command to check that a selected Anthropic model has automatic prompt caching configured.
-
-- The `vercel_ai_gateway_cached` goose provider definition, baked in at `/home/goose/.config/goose/custom_providers/`, moved from flok-ai/workflows ([#31](https://github.com/flok-ai/agent-images/issues/31)). It enables gateway prompt caching for the listed Claude models. It does not select a provider or model.
+- Baked the `vercel_ai_gateway_cached` provider into `agent-base`. It lists Claude, OpenAI, and Gemini generation models with a 250,000-token context limit and enables automatic prompt caching for the listed Claude models. [#32](https://github.com/flok-ai/agent-images/pull/32)
+- Added `is-model-allowed`, a workflow preflight that requires an exact model entry with automatic prompt caching for Anthropic selections. [#32](https://github.com/flok-ai/agent-images/pull/32)
 
 ## [0.4.0] - 2026-12-04
 
@@ -61,6 +62,8 @@ Initial release: the shared `agent-base` image used by every agent step in the c
 
 - Mounted shared GitHub token (PAT) support: GitHub access now comes only from the token broker ([#13](https://github.com/julie-ng/ai-native-sdlc-agent-images/pull/13)).
 
+[Unreleased]: https://github.com/flok-ai/agent-images/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/flok-ai/agent-images/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/flok-ai/agent-images/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/flok-ai/agent-images/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/julie-ng/ai-native-sdlc-agent-images/compare/v0.1.0...v0.2.0
