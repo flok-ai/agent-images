@@ -52,8 +52,7 @@ server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 env = dict(os.environ, GOOSE_PROVIDER="openai", GOOSE_MODEL="offline-test-model",
            OPENAI_API_KEY="offline-synthetic-key",
-           OPENAI_HOST=f"http://127.0.0.1:{server.server_port}",
-           GOOSE_TELEMETRY_ENABLED="false", GOOSE_MODE="auto")
+           OPENAI_HOST=f"http://127.0.0.1:{server.server_port}")
 try:
     # Launch Goose with fixed arguments to test routing against the loopback mock.
     result = subprocess.run(  # nosec B603

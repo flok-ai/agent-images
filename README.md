@@ -39,8 +39,8 @@ Version and build notes:
 
 - Node follows the [latest LTS release](https://nodejs.org/en/about/previous-releases), pinned to a concrete version and image digest; [official release index](https://nodejs.org/dist/index.json). Upgrade deliberately rather than floating with each build.
 - Goose follows the historical spike. Python 3.12 and the other tool versions are initial defaults, customizable later; no claim that every component is the latest or security-approved version.
-- Python and Node come from pinned official distribution images. System tools include git, GPG, curl, jq, make and ripgrep from Debian packages (`make` only, no compiler toolchain).
-- Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
+- Python, Node and uv come from pinned official distribution images. Astral's statically linked uv binaries work under AMD64 QEMU on the tested ARM64 host, where the PyPI binary segfaults. System tools include git, GPG, curl, jq, make and ripgrep from Debian packages (`make` only, no compiler toolchain).
+- Source images are digest-pinned. Debian repositories and transitive npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
 - The build-context allowlist excludes Git metadata, credentials, handoffs and unrelated local files. It does not audit upstream images.
 
 The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](./architecture/decisions/001-appendix-base-image-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.
@@ -72,11 +72,22 @@ docker run \
 
 Type `exit` to close terminal.
 
-### Model Configuration
+### Goose runtime configuration
 
-Flok is currently configured for Vercel's AI Gateway.
+The [Dockerfile](./Dockerfile) sets the image defaults as `ENV`. Override them with Docker `-e` or `--env-file`, or set `env` in the workflow's container spec. The image ships without a Goose `config.yaml`. Goose reads these environment variables before file settings.
 
-This example configures a provider, model and then sends a prompt directly to Goose:
+To audit the defaults in a built image, run `docker image inspect agent-base:dev --format '{{json .Config.Env}}'`.
+
+| Variable | Image default | Purpose |
+|---|---|---|
+| `GOOSE_PROVIDER` | `vercel_ai_gateway_cached` | Uses the bundled [Vercel AI Gateway provider](./providers/vercel_ai_gateway_cached.json). |
+| `GOOSE_MODE` | `auto` | Automatically approves tool calls in unattended runs. |
+| `GOOSE_TELEMETRY_ENABLED` | `false` | Disables Goose's anonymous usage telemetry. |
+| `GOOSE_MODEL` | Set at runtime | Selects the model for the run. |
+
+### Headless Execution
+
+Use `goose run` for headless execution. This example uses the default provider with a model and API key supplied at runtime.
 
 ```sh
 # Export your AI Gateway key
@@ -87,7 +98,6 @@ docker run \
   --rm \
   --platform linux/amd64 \
   -e AI_GATEWAY_API_KEY \
-  -e GOOSE_PROVIDER=vercel_ai_gateway_cached \
   -e GOOSE_MODEL=openai/gpt-5.4 \
   aisdlctb1fcr.azurecr.io/agent-base:latest \
   goose run --text 'Reply with OK.'
@@ -101,6 +111,9 @@ docker run \
 > These checks make no real-model calls and do not verify gateway authentication.
 
 Run `make check` to build `agent-base:dev` for `linux/amd64` and run all three offline checks.
+
+> [!TIP]
+> On arm64 hosts, e.g. macs, if `make check` returns a **QEMU error**, this is a known [qemu amd64 emulation bug](https://gitlab.com/qemu-project/qemu/-/issues/3130). Just remove every `--platform linux/amd64` and try again.
 
 | Command | Purpose |
 |---|---|
