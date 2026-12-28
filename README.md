@@ -72,11 +72,22 @@ docker run \
 
 Type `exit` to close terminal.
 
-### Model Configuration
+### Goose runtime configuration
 
-Flok is currently configured for Vercel's AI Gateway.
+The [Dockerfile](./Dockerfile) sets the image defaults as `ENV`. Override them with Docker `-e` or `--env-file`, or set `env` in the workflow's container spec. The image ships without a Goose `config.yaml`. Goose reads these environment variables before file settings.
 
-This example configures a provider, model and then sends a prompt directly to Goose:
+To audit the defaults in a built image, run `docker image inspect agent-base:dev --format '{{json .Config.Env}}'`.
+
+| Variable | Image default | Purpose |
+|---|---|---|
+| `GOOSE_PROVIDER` | `vercel_ai_gateway_cached` | Uses the bundled [Vercel AI Gateway provider](./providers/vercel_ai_gateway_cached.json). |
+| `GOOSE_MODE` | `auto` | Automatically approves tool calls in unattended runs. |
+| `GOOSE_TELEMETRY_ENABLED` | `false` | Disables Goose's anonymous usage telemetry. |
+| `GOOSE_MODEL` | Set at runtime | Selects the model for the run. |
+
+### Headless Execution
+
+Use `goose run` for headless execution. This example uses the default provider with a model and API key supplied at runtime.
 
 ```sh
 # Export your AI Gateway key
@@ -87,7 +98,6 @@ docker run \
   --rm \
   --platform linux/amd64 \
   -e AI_GATEWAY_API_KEY \
-  -e GOOSE_PROVIDER=vercel_ai_gateway_cached \
   -e GOOSE_MODEL=openai/gpt-5.4 \
   aisdlctb1fcr.azurecr.io/agent-base:latest \
   goose run --text 'Reply with OK.'
@@ -101,6 +111,9 @@ docker run \
 > These checks make no real-model calls and do not verify gateway authentication.
 
 Run `make check` to build `agent-base:dev` for `linux/amd64` and run all three offline checks.
+
+> [!TIP]
+> On arm64 hosts, e.g. macs, if `make check` returns a **QEMU error**, this is a known [qemu amd64 emulation bug](https://gitlab.com/qemu-project/qemu/-/issues/3130). Just remove every `--platform linux/amd64` and try again.
 
 | Command | Purpose |
 |---|---|

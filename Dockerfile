@@ -29,7 +29,6 @@ RUN set -eu; \
     install -d -o root -g root -m 0755 /home/goose/.config/goose/custom_providers
 
 COPY --chown=goose:goose recipes/ /recipes/
-# Provider definitions only: GOOSE_PROVIDER and GOOSE_MODEL still select at runtime.
 # Root-owned and read-only; a workflow can override a file by mounting one at the same path.
 # Pre-create the directory above so COPY applies mode 0644 only to the file.
 COPY --chmod=644 providers/vercel_ai_gateway_cached.json /home/goose/.config/goose/custom_providers/
@@ -38,6 +37,9 @@ COPY --chmod=755 scripts/agent-entrypoint.sh /usr/local/bin/agent-entrypoint
 COPY --chmod=755 scripts/is-model-allowed.sh /usr/local/bin/is-model-allowed
 WORKDIR /workspace
 USER goose
-# No provider, model, or credential selected by default. Select these at runtime.
+# Runtime environment can override these defaults and supplies the model and credentials.
+ENV GOOSE_PROVIDER=vercel_ai_gateway_cached \
+    GOOSE_MODE=auto \
+    GOOSE_TELEMETRY_ENABLED=false
 ENTRYPOINT ["/usr/local/bin/agent-entrypoint"]
 CMD ["bash"]
