@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Added
+
+- Added `make check` to build the AMD64 image and run the toolchain, runtime configuration, and entrypoint checks locally. The pull request build uses the same Makefile targets.
+
+### Changed
+
+- `agent-base` defaults to the `vercel_ai_gateway_cached` provider, automatic tool approval, and disabled Goose telemetry. Workflows can override all three defaults and supply their model at runtime. [#36](https://github.com/flok-ai/agent-images/pull/36)
+
+### Fixed
+
+- Copy uv and uvx 0.13.13 from Astral's pinned image to avoid the PyPI binary's crash under AMD64 QEMU on ARM64. [#36](https://github.com/flok-ai/agent-images/pull/36)
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
@@ -62,7 +76,8 @@ Initial release: the shared `agent-base` image used by every agent step in the c
 
 - Mounted shared GitHub token (PAT) support: GitHub access now comes only from the token broker ([#13](https://github.com/julie-ng/ai-native-sdlc-agent-images/pull/13)).
 
-[Unreleased]: https://github.com/flok-ai/agent-images/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/flok-ai/agent-images/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/flok-ai/agent-images/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/flok-ai/agent-images/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/flok-ai/agent-images/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/flok-ai/agent-images/compare/v0.2.0...v0.3.0
