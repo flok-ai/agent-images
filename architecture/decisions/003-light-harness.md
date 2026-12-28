@@ -22,6 +22,10 @@ Use Goose as a **light harness — essentially a wrapper around the model**.
 
 ## Evidence and limits
 
+Microsoft's Freehand project writes:
+
+> The Bitter Lesson has come to agent harnesses. Every preset a harness adds is a decision made before the model has seen the task; such decisions carried weaker models, but for frontier models they override better decisions made with the evidence each task reveals. **Freehand gives the model a shell, its own memory, and a meter, and leaves every other decision to the model**. Across five domains and three frontier model families, this single rule makes agents **better, cheaper, and faster** at once than the harnesses built by the models’ own developers, while lower-tier models still benefit from presets.
+
 HarnessTax reports:
 
 > Harness choice has little effect on task success rate, but can significantly affect the cost on the benchmarks we test. The same model can achieve similar success rates at up to 5x costs.
@@ -44,6 +48,7 @@ These studies support testing a lightweight starting point. They do not prove th
 
 Primary research sources:
 
+- [Microsoft: From Crutch to Cage, Freehand: The Bitter Lesson Comes to Agent Harnesses](https://microsoft.github.io/FreeHand/)
 - [HarnessTax: How Much Does the Harness Matter for Coding Agents?](https://harnesstax.github.io/)
 - [What Does a Harness Buy? Tokens, Mostly](https://arxiv.org/abs/2610.04433)
 - [How Much of a Harness Does a Strong Agent Need for Autonomous ML Engineering?](https://machinelearning.apple.com/research/harness-autonomous-ml-engineering)
