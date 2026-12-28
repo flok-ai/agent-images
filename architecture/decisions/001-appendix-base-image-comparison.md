@@ -1,4 +1,4 @@
-# Base-image comparison
+# ADR 001 Appendix: Base-image comparison
 
 Historical comparison from commit `b244ea3124aa615305e4b9f2efe512fe7ad0b96c`, before the Node 24 upgrade and GitHub-only cleanup. The current Dockerfile only builds the accepted Goose/Debian variant; these sizes do not describe the current image. [Decision: ADR-001](../architecture/decisions/001-agent-base-image.md).
 

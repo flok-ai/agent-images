@@ -49,7 +49,7 @@ Both variants passed:
 
 Tests ran through AMD64 emulation on an ARM64 host. No real-model calls, Kubernetes execution, cold-start benchmark or vulnerability comparison were performed.
 
-[Exact measurements, versions and reproduction commands](../../docs/base-comparison.md).
+See [Exact measurements, versions and reproduction commands](./001-appendix-base-image-comparison.md).
 
 ## Alternatives considered
 

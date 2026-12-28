@@ -60,7 +60,7 @@ Version and build notes:
 - Source images are digest-pinned. Debian repositories and transitive pip/npm dependencies are not snapshot-locked; the `gh` archive is version-pinned but not checksum-verified (Terraform is). Builds are not fully reproducible.
 - The build-context allowlist excludes Git metadata, credentials, handoffs and unrelated local files. It does not audit upstream images.
 
-The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](docs/base-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.
+The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](./architecture/decisions/001-appendix-base-image-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.
 
 ## Decision log
 
