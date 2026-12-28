@@ -32,10 +32,6 @@ Project-specific instructions for any agent working in this repository, alongsid
 - **Config != boundary.** Prompt rules, recipe settings, image naming and baked skill selection are not isolation boundaries. Container/VM/restricted-user mechanisms and platform permissions need their own evidence.
 - Do not put `sandbox` in image names: the image alone provides no isolation guarantee.
 
-## Commit attribution
-
-- Codex commits include `Co-Authored-By: Codex <version> <model> <codex@users.noreply.github.com>`, for example `Co-Authored-By: Codex 6.1 Sol <codex@users.noreply.github.com>`. Keep the configured agent as author. Other model co-author trailers should include model name and version.
-
 ## Shared instructions
 
 Read and follow these alongside this repo’s project-specific instructions. Explicit project-specific exceptions override shared defaults; otherwise both apply.
