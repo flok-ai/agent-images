@@ -1,44 +1,27 @@
-# Agent images
+# Flok Agent Base Image
+
+Shared base for headless agents of the [flok](https://github.com/flok-ai) platform.
 
 [![Maintainability](https://qlty.sh/gh/flok-ai/projects/agent-images/maintainability.svg)](https://qlty.sh/gh/flok-ai/projects/agent-images)
 
-Shared base for headless Goose agents in the [flok](https://github.com/flok-ai). Contributors: read [AGENTS.md](AGENTS.md).
+> [!IMPORTANT]
+> Please note, the individual customizations via Goose recipes for our planner, coder, and reviewer agents are found in the [flok-ai/workflows](https://github.com/flok-ai/workflows) repository. This image is tooling only.
 
-- **Image:** `agent-base`, published to Azure Container Registry; see [Publishing](#publishing).
-- **Base:** official Goose on Debian 12. [ADR-001](architecture/decisions/001-agent-base-image.md) records the choice and historical size comparison.
-- **Target:** `linux/amd64`; development hosts may be ARM64.
-- **Runtime:** `goose`, UID/GID 1000; home `/home/goose`; working directory `/workspace`; no usable sudo.
-- **Configuration:** provider/model and secrets arrive at runtime. No baked `config.yaml` or automatic model invocation. Goose provider definitions are baked in; see [Provider definitions](#provider-definitions).
-- **Default command:** `bash`, with runtime secret setup before command execution.
-- **Demo scope:** GitHub only. Role images and skills are later work.
-- **In use:** every agent step of the flok workflow runs `agent-base`. The [workflows repository](https://github.com/flok-ai/workflows/blob/main/agent-images.versions.yaml) pins the tag and resolves it to a digest.
+## Built on Goose
 
-## Build and check
+The flok image is built on top of [Goose](https://goose-docs.ai/), an Agentic AI Foundation (AAIF) governed project. Goose was also chosen for its ability to run _without_ a harness, providing maximum flexibility for an agnostic AI stack, incl. model families and optionally harnesses.
 
-```sh
-docker build --platform linux/amd64 -t agent-base:dev .
-docker run --rm --network none --platform linux/amd64 agent-base:dev sh /usr/local/bin/agent-image-smoke-test
-docker run --rm -i --network none --platform linux/amd64 agent-base:dev python3 - < scripts/check-runtime-config.py
-docker run --rm -i --network none --platform linux/amd64 -v "$PWD/scripts/stub-token-broker.js:/tmp/stub-token-broker.js:ro" agent-base:dev sh -s < scripts/check-entrypoint.sh
-```
-
-- The first check exercises the toolchain, runtime permissions and recipe validation.
-- The second uses a loopback mock API with a synthetic key. It verifies environment-only provider/model routing without a config file.
-- The third checks runtime secret loading and commit signing with fake credentials.
-- These checks make no real-model calls and do not verify gateway authentication.
-
-For a real task:
-
-- Supply `GOOSE_PROVIDER`, `GOOSE_MODEL`, and the chosen provider's runtime authentication.
-- Run the optional [model-backed smoke recipe with the model preflight](#provider-definitions). It makes model calls and is separate from the offline checks.
-- Clone the repository with writable files and set the process working directory to that checkout.
-
-In the cluster, flok workflow runs exercise what these checks don't:
-
-- Kubernetes execution, CSI secret delivery and real-model calls, since the initial release on 2026-11-11.
-- GitHub tokens from the token broker, since 2026-11-20.
+| Item | Details |
+|---|---|
+| Image | `aisdlctb1fcr.azurecr.io/agent-base`, published in private Azure Container Registry |
+| Base Image | Official Goose on Debian, e.g. `ghcr.io/aaif-goose/goose` |
+| Target | `linux/amd64`. Development hosts may be ARM64. |
+| Runtime | `goose` (UID/GID 1000) with home `/home/goose` and working directory `/workspace`. No usable sudo. |
+| Default Command | `bash` |
 
 ## Build defaults
+
+This base image is largely used to pre-install tools for the agent.
 
 | Component | Version | Description |
 |---|---|---|
@@ -62,66 +45,98 @@ Version and build notes:
 
 The current AMD64 image measures **0.956 GB** uncompressed. Build measurements and their limits are in [the comparison report](./architecture/decisions/001-appendix-base-image-comparison.md). The historical 46.7% comparison predates Node 24 and GitLab removal.
 
-## Decision log
+## How to Use
 
-| Date/context | Decision and reasoning |
-|---|---|
-| 2026-10-22 bootstrap | Review repository guidance separately from the first Dockerfile PR. |
-| 2026-10-22 image contract | Name the image `agent-base`; keep the project prefix in the registry/organization namespace. |
-| 2026-10-22 runtime | `goose`, UID 1000, on AMD64; environment variables select provider/model. Goose calls model providers without additional coding harness CLIs. |
-| 2026-10-22 base accepted | Use official Goose/Debian; remove Microsoft-specific build paths. [ADR-001](architecture/decisions/001-agent-base-image.md) preserves the comparison and tradeoffs. |
-| 2026-10-22 Node LTS | Upgrade Node 22 to the latest verified LTS, 24.22.1, with bundled npm 11.19.1; pin the image digest. |
-| 2026-10-22 GitHub-only demo | Remove GitLab CLI from installation and smoke checks; this demo only needs GitHub. |
-| 2026-10-22 remaining defaults | Python 3.12 with venv/uv, TypeScript/tsx and GPG. Keys arrive at runtime. Role skills/task recipes are deferred; ship only an optional smoke recipe. |
-| 2026-11-10 issue #7 | Load optional CSI files at startup; keep credentials out of image layers and use a fresh private GPG home to select only the mounted signing key. |
-| 2026-11-19 issue #10 | Get the GitHub token from the token broker (`GH_TOKEN_BROKER_URL`) using the projected ServiceAccount token. The broker takes precedence; the mounted PAT path stays for one release so this can merge before the workflow switches, then is removed. MVP: no retry or refresh, since installation tokens outlast an agent step. |
-| 2026-11-20 issue #12 | Remove mounted GitHub PAT support after the workflow switched to the broker and the infrastructure removed the PAT mount. |
-| 2026-12-23 issue #31 | Bake the `vercel_ai_gateway_cached` provider definition into the image as the default, replacing the ConfigMap in flok-ai/workflows (flok-ai/workflows#38). Every run of the image gets gateway caching without fetching or copying the file. The definition does not select a provider or model. |
+Below are instructions for building and testing the image locally.
 
-## Provider definitions
+> [!IMPORTANT]
+> The image is published to a private registry and not available publicly.
 
-`providers/vercel_ai_gateway_cached.json` is copied to `/home/goose/.config/goose/custom_providers/`, root-owned and read-only. goose loads every `*.json` there. It defines `vercel_ai_gateway_cached`: Vercel AI Gateway with automatic prompt caching (`caching: "auto"`) for the listed Claude models. OpenAI models use their native caching. A run uses it only when `GOOSE_PROVIDER=vercel_ai_gateway_cached`.
-
-- **Adding a model:** use the catalog model ID as `name` and set `context_limit` to the project’s 250,000-token cap or the model’s supported context window if smaller. Add the caching `request_params` only for Claude models. Declare every model a workflow uses. goose can fall back to 128,000 tokens for undeclared models. Then release the image. [AI Gateway model list](https://ai-gateway.vercel.sh/v1/models)
-- **Overriding for one run:** mount a file at `/home/goose/.config/goose/custom_providers/vercel_ai_gateway_cached.json`. It replaces the baked file for that container, for example to try a model before the next release. Add the model here afterwards; do not keep an override as the default.
-
-Run `is-model-allowed` before launching Goose to check that the selected Claude model has an exact entry with `caching: "auto"` in the active provider file. Pass the same provider and model explicitly to Goose so recipe settings cannot change the selection after the check.
+Pull the latest image (or use a version tag)
 
 ```sh
-is-model-allowed &&
-  goose run --provider "$GOOSE_PROVIDER" --model "$GOOSE_MODEL" --recipe /recipes/smoke-test.yaml
+az acr login --name aisdlctb1fcr
+docker pull --platform linux/amd64 aisdlctb1fcr.azurecr.io/agent-base:latest
 ```
 
-## Publishing
+Open an interactive shell inside the container to test the tooling, e.g. `node`, `uv`, etc.
 
-Images are published to Azure Container Registry when changes are pushed to `main`; pushing a semver tag such as `v0.3.0` adds the matching `0.3.0` tag to the image already published from that commit.
+```sh
+docker run \
+  --rm \
+  -it \
+  --platform linux/amd64 \
+  --entrypoint sh \
+  aisdlctb1fcr.azurecr.io/agent-base:latest
+```
+
+Type `exit` to close terminal.
+
+### Model Configuration
+
+Flok is currently configured for Vercel's AI Gateway.
+
+This example configures a provider, model and then sends a prompt directly to Goose:
+
+```sh
+# Export your AI Gateway key
+export AI_GATEWAY_API_KEY="…"
+
+# Then run
+docker run \
+  --rm \
+  --platform linux/amd64 \
+  -e AI_GATEWAY_API_KEY \
+  -e GOOSE_PROVIDER=vercel_ai_gateway_cached \
+  -e GOOSE_MODEL=openai/gpt-5.4 \
+  aisdlctb1fcr.azurecr.io/agent-base:latest \
+  goose run --text 'Reply with OK.'
+```
+
+## Development
+
+### Build and check
+
+> [!IMPORTANT]
+> These checks make no real-model calls and do not verify gateway authentication.
+
+Run `make check` to build `agent-base:dev` for `linux/amd64` and run all three offline checks.
+
+| Command | Purpose |
+|---|---|
+| `make build` | Build the local test image. |
+| `make check-smoke` | Check the toolchain, runtime permissions and recipe validation. |
+| `make check-runtime-config` | Verify environment-only provider and model routing without a config file, using a loopback mock API and a synthetic key. |
+| `make check-entrypoint` | Check runtime secret loading and commit signing with fake credentials. |
+
+The individual checks use the local image from `make build`.
 
 ## Runtime secrets and Git setup
 
-The entrypoint reads optional files from `AGENT_SECRETS_DIR` (default `/mnt/agent-secrets`) as `goose`, then executes the supplied command. With no files or identity variables, it starts `bash` as before. Mounted files override corresponding environment values; absent files leave them unchanged.
+The entrypoint runs as `goose`.
 
-| File | Runtime setup |
-|---|---|
-| `vercel-ai-gateway-api-key` | Exports `AI_GATEWAY_API_KEY`. |
-| `agent-gpg-private-key` | Imports an unencrypted ASCII-armored private key into a fresh private `GNUPGHOME` under `$HOME`; sets global Git signing fingerprint and enables commit signing. Invalid keys fail startup. |
+[CI](./.github/workflows/build-check.yml) checks secret loading and Git signing with fake credentials, and token exchange with a local stub.
 
-The workflow supplies `GIT_USER_NAME` and `GIT_USER_EMAIL`; each nonempty value sets the corresponding global Git identity. `$HOME` must be writable. Provider/model selection remains in `GOOSE_PROVIDER` and `GOOSE_MODEL`. Secrets and signing state are runtime-only; do not persist the runtime home into an image.
+> [!IMPORTANT]
+> Git setup requires a writable `$HOME`. Keep the runtime home out of image builds.
 
-### GitHub token broker
+### Environment Variables
 
-| Variable | Purpose |
-|---|---|
-| `GH_TOKEN_BROKER_URL` | When set, the entrypoint `POST`s to this URL with the projected ServiceAccount token as a bearer token (`curl`, 30-second timeout), exports the returned `token` as `GH_TOKEN` and configures the GitHub HTTPS credential helper. |
-| `GH_TOKEN_BROKER_TOKEN_PATH` | Projected token file. Default `/var/run/secrets/broker/token`. |
+- `AGENT_SECRETS_DIR`: optional files read before starting. Defaults to `/mnt/agent-secrets`.
+- `GIT_USER_NAME`: global Git identity, username
+- `GIT_USER_EMAIL`: global Git identity, email
+- `GH_TOKEN_BROKER_URL`: enables the broker. The entrypoint exchanges the ServiceAccount token for `GH_TOKEN` and configures GitHub HTTPS credentials. If unset, any existing `GH_TOKEN` is preserved.
+- `GH_TOKEN_BROKER_TOKEN_PATH`: points to the projected ServiceAccount token. Defaults to `/var/run/secrets/broker/token`.
 
-With `GH_TOKEN_BROKER_URL` unset, the entrypoint leaves any existing `GH_TOKEN` in place and skips GitHub credential helper setup. A missing token file, a non-`200` answer or an unparsable response prints one fixed line with the HTTP status only and exits non-zero; tokens and response bodies are never printed. There is no retry or refresh: installation tokens last one hour, longer than an agent step. See the [token broker reference](https://github.com/flok-ai/flok/blob/main/architecture/reference/token-broker.md).
+Broker failures stop startup. See the [token broker reference](https://github.com/flok-ai/flok/blob/main/architecture/reference/token-broker.md).
 
-CI runs the entrypoint check from the checkout via stdin; it exercises missing secrets, environment preservation, fake mounted credentials, a generated throwaway signing key, a verified signed commit and a stub token broker on loopback (success, non-`200`, unparsable response, missing token file, variable unset), with networking disabled. It does not verify CSI delivery, projected-token mounting, the real broker or real GitHub authentication.
+### Configuration Files
 
-Local verification (2026-11-10): AMD64 build, entrypoint signing check, default shell/UID and offline provider routing passed on an ARM64 host. The full smoke check stopped at `uv --version` with a QEMU signal 11; native AMD64 CI validation remains unverified.
+- `vercel-ai-gateway-api-key` overrides `AI_GATEWAY_API_KEY` when mounted.
+- `agent-gpg-private-key` enables Git commit signing. Use an unencrypted ASCII-armored key. An invalid key stops startup.
 
 ## License
 
-[flok](https://github.com/flok-ai) agent images is licensed under the [GNU Affero General Public License v3.0 only](./LICENSE) (AGPL-3.0-only). Copies, modified versions and network deployments must keep the attribution described in [NOTICE](./NOTICE).
+[flok](https://github.com/flok-ai) agent images are licensed under the [GNU Affero General Public License v3.0 only](./LICENSE) (AGPL-3.0-only). Copies, modified versions and network deployments must keep the attribution described in [NOTICE](./NOTICE).
 
 Versions up to and including v0.1.0 were released under the MIT License.
