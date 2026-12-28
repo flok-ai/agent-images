@@ -29,7 +29,6 @@ unzip -q -o /tmp/terraform.zip terraform -d /usr/local/bin
 chmod 0755 /usr/local/bin/terraform
 rm -f /tmp/terraform.zip
 
-python3 -m pip install --no-cache-dir "uv==${UV_VERSION}"
 npm install --global --cache /tmp/agent-npm-cache \
   "typescript@${TYPESCRIPT_VERSION}" "tsx@${TSX_VERSION}"
 rm -rf /tmp/agent-npm-cache

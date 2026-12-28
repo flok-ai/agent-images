@@ -1,19 +1,21 @@
 # syntax=docker/dockerfile:1
 FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS node-source
 FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS python-source
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv-source
 
 FROM ghcr.io/aaif-goose/goose:v1.61.1@sha256:18bc66f8d2c09d739873f1117977a9e69a67c572619fdbb95503f6db7ca8ebad AS base
 USER root
 ENV HOME=/home/goose PATH=/usr/local/bin:$PATH
 
 COPY --from=python-source /usr/local/ /usr/local/
+# The PyPI wheel's uv binary segfaults under AMD64 QEMU on ARM64.
+COPY --from=uv-source /uv /uvx /usr/local/bin/
 COPY --from=node-source /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-source /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 RUN ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 ARG GH_VERSION=2.106.1
-ARG UV_VERSION=0.13.13
 ARG TYPESCRIPT_VERSION=5.9.3
 ARG TSX_VERSION=4.23.15
 ARG TERRAFORM_VERSION=1.17.3
