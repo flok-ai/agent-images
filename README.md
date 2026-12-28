@@ -4,13 +4,14 @@
 
 Shared base for headless Goose agents in the [flok](https://github.com/flok-ai). Contributors: read [AGENTS.md](AGENTS.md).
 
-- **Image:** `agent-base`; registry/organization prefix and publishing workflow remain to be chosen.
+- **Image:** `agent-base`, published to Azure Container Registry; see [Publishing](#publishing).
 - **Base:** official Goose on Debian 12. [ADR-001](architecture/decisions/001-agent-base-image.md) records the choice and historical size comparison.
 - **Target:** `linux/amd64`; development hosts may be ARM64.
 - **Runtime:** `goose`, UID/GID 1000; home `/home/goose`; working directory `/workspace`; no usable sudo.
 - **Configuration:** provider/model and secrets arrive at runtime. No baked `config.yaml` or automatic model invocation. Goose provider definitions are baked in; see [Provider definitions](#provider-definitions).
 - **Default command:** `bash`, with runtime secret setup before command execution.
-- **Demo scope:** GitHub only. Role images and skills are later work; no images published yet.
+- **Demo scope:** GitHub only. Role images and skills are later work.
+- **In use:** every agent step of the flok workflow runs `agent-base`. The [workflows repository](https://github.com/flok-ai/workflows/blob/main/agent-images.versions.yaml) pins the tag and resolves it to a digest.
 
 ## Build and check
 
@@ -32,10 +33,10 @@ For a real task:
 - Run the optional [model-backed smoke recipe with the model preflight](#provider-definitions). It makes model calls and is separate from the offline checks.
 - Clone the repository with writable files and set the process working directory to that checkout.
 
-Runtime/platform work remains:
+In the cluster, flok workflow runs exercise what these checks don't:
 
-- CSI secret delivery and token-broker integration.
-- Kubernetes execution and real-model integration checks.
+- Kubernetes execution, CSI secret delivery and real-model calls, since the initial release on 2026-11-11.
+- GitHub tokens from the token broker, since 2026-11-20.
 
 ## Build defaults
 
