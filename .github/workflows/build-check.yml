@@ -21,10 +21,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - name: Build AMD64 image
-        run: docker build --platform linux/amd64 -t agent-base:check .
-      - name: Check runtime
-        run: |
-          docker run --rm --network none --platform linux/amd64 agent-base:check sh /usr/local/bin/agent-image-smoke-test
-          docker run --rm -i --network none --platform linux/amd64 agent-base:check python3 - < scripts/check-runtime-config.py
-          docker run --rm -i --network none --platform linux/amd64 -v "$PWD/scripts/stub-token-broker.js:/tmp/stub-token-broker.js:ro" agent-base:check sh -s < scripts/check-entrypoint.sh
+        id: build
+        run: make build
+
+      - name: Check image toolchain and runtime
+        run: make check-smoke
+
+      - name: Check runtime model configuration
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make check-runtime-config
+
+      - name: Check entrypoint and Git setup
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make check-entrypoint
