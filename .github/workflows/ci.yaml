@@ -1,7 +1,7 @@
-name: Build check
+name: CI
 
 # Build and smoke-test the image on pull requests. Never logs in to a
-# registry or publishes; publishing stays in publish.yml on main.
+# registry or publishes.
 on:
   pull_request:
     branches: [main]
@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: build-check-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

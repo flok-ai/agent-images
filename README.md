@@ -130,7 +130,7 @@ The individual checks use the local image from `make build`.
 
 The entrypoint runs as `goose`.
 
-[CI](./.github/workflows/build-check.yml) checks secret loading and Git signing with fake credentials, and token exchange with a local stub.
+[CI](./.github/workflows/ci.yaml) checks secret loading and Git signing with fake credentials, and token exchange with a local stub.
 
 > [!IMPORTANT]
 > Git setup requires a writable `$HOME`. Keep the runtime home out of image builds.
