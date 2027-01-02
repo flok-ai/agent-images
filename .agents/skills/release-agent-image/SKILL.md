@@ -15,7 +15,7 @@ description: Prepare or publish a versioned agent-base image release for flok-ai
 
 ## Hand off the push
 
-The agent's credentials cannot push directly to `main` in this repository. The [publish workflow](../../../.github/workflows/publish.yaml) requires production approval for both runs. The `main` run builds and publishes `sha-<commit>` and `latest`. The tag run builds and checks the tagged commit independently and publishes the version tag. Push the signed tag as soon as the release commit lands on `main`.
+The agent's credentials cannot push directly to `main` in this repository. The [publish workflow](../../../.github/workflows/publish.yaml) runs CI before requesting production approval to push the checked image. The `main` run publishes `sha-<commit>` and `latest`. The tag run builds and checks the tagged commit independently and publishes the version tag. Push the signed tag as soon as the release commit lands on `main`.
 
 Independent builds keep publishing simple and can produce different digests for the same commit. Downstream services are responsible for recording the digest of the published versioned image they consume and pinning deployments to that digest when they need reproducibility.
 

@@ -1,16 +1,20 @@
 name: CI
 
-# Build and smoke-test the image on pull requests. Never logs in to a
-# registry or publishes.
+# Pull requests and publishing run the same offline checks.
 on:
   pull_request:
     branches: [main]
+  workflow_call:
+    inputs:
+      upload-image:
+        type: boolean
+        default: false
 
 permissions: {}
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -36,3 +40,17 @@ jobs:
       - name: Check entrypoint and Git setup
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: make check-entrypoint
+
+      - name: Save checked image
+        if: inputs.upload-image
+        run: docker image save --output "$RUNNER_TEMP/agent-base.tar" agent-base:dev
+
+      - name: Upload checked image
+        if: inputs.upload-image
+        uses: actions/upload-artifact@v7
+        with:
+          name: checked-agent-base
+          path: ${{ runner.temp }}/agent-base.tar
+          if-no-files-found: error
+          compression-level: 1
+          overwrite: true
