@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
 ### Added
 
 - Added Vercel Token Pass models to give tests and evals more low-cost model options.
@@ -80,7 +82,8 @@ Initial release: the shared `agent-base` image used by every agent step in the c
 
 - Mounted shared GitHub token (PAT) support: GitHub access now comes only from the token broker ([#13](https://github.com/julie-ng/ai-native-sdlc-agent-images/pull/13)).
 
-[Unreleased]: https://github.com/flok-ai/agent-images/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/flok-ai/agent-images/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/flok-ai/agent-images/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/flok-ai/agent-images/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/flok-ai/agent-images/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/flok-ai/agent-images/compare/v0.3.0...v0.4.0
