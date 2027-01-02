@@ -127,6 +127,42 @@
     {
       "name": "google/gemini-4-carbon",
       "context_limit": 250000
+    },
+    {
+      "name": "zai/glm-5.4",
+      "context_limit": 250000
+    },
+    {
+      "name": "zai/glm-5.3",
+      "context_limit": 250000
+    },
+    {
+      "name": "zai/glm-5.3-flash",
+      "context_limit": 250000
+    },
+    {
+      "name": "moonshotai/kimi-k3",
+      "context_limit": 250000
+    },
+    {
+      "name": "moonshotai/kimi-k3.1-pro",
+      "context_limit": 250000
+    },
+    {
+      "name": "deepseek/deepseek-v4.1-flash",
+      "context_limit": 250000
+    },
+    {
+      "name": "deepseek/deepseek-v4.1-flash-1017",
+      "context_limit": 250000
+    },
+    {
+      "name": "deepseek/deepseek-v4.1-flash-1214",
+      "context_limit": 250000
+    },
+    {
+      "name": "amazon/ergo-1.0",
+      "context_limit": 250000
     }
   ]
 }
