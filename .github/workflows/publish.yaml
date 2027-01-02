@@ -1,0 +1,63 @@
+name: Publish agent image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-agent-base-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Manual dispatch can select other refs; publishing is restricted to main and version tags.
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yaml
+    with:
+      upload-image: true
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+    env:
+      AZURE_ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+    steps:
+      - name: Download checked image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: checked-agent-base
+          path: ${{ runner.temp }}
+
+      - name: Load checked image
+        run: docker image load --input "$RUNNER_TEMP/agent-base.tar"
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Push checked image
+        run: |
+          set -euo pipefail
+          az acr login --name "$AZURE_ACR_NAME"
+          image="$AZURE_ACR_NAME.azurecr.io/agent-base"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tags=("${GITHUB_REF_NAME#v}")
+          else
+            tags=("sha-$GITHUB_SHA" latest)
+          fi
+          for tag in "${tags[@]}"; do
+            docker tag agent-base:dev "$image:$tag"
+            docker push "$image:$tag"
+          done

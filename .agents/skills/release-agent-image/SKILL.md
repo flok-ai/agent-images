@@ -15,7 +15,9 @@ description: Prepare or publish a versioned agent-base image release for flok-ai
 
 ## Hand off the push
 
-The agent's credentials cannot push directly to `main` in this repository. The [publish workflow](../../../.github/workflows/publish.yml) requires production approval for both runs. The `main` run builds and publishes `sha-<commit>` and `latest`. The tag run pulls the already-published image for that exact SHA and adds the version tag without rebuilding. Push the branch and tag in separate steps.
+The agent's credentials cannot push directly to `main` in this repository. The [publish workflow](../../../.github/workflows/publish.yaml) runs CI before requesting production approval to push the checked image. The `main` run publishes `sha-<commit>` and `latest`. The tag run builds and checks the tagged commit independently and publishes the version tag. Push the signed tag as soon as the release commit lands on `main`.
+
+Independent builds keep publishing simple and can produce different digests for the same commit. Downstream services are responsible for recording the digest of the published versioned image they consume and pinning deployments to that digest when they need reproducibility.
 
 ## Finish the release on GitHub
 
@@ -25,9 +27,8 @@ The agent's credentials cannot push directly to `main` in this repository. The [
 
 ## Release preparation handoff
 
-When handing off a prepared release, report the signed commit SHA and tag and always give the developer these four steps in order. Substitute the actual release tag in step 3.
+When handing off a prepared release, report the signed commit SHA and tag and give the developer these steps. Substitute the actual release tag in step 2.
 
-> 1. Push `main` with `git push origin main`.
-> 2. In GitHub Actions, approve the `main` run's production deployment. Wait for the run to succeed and publish the image for the release commit.
-> 3. Push the signed tag with `git push origin vX.Y.Z`.
-> 4. In GitHub Actions, approve the tag run's production deployment. Then tell me to finish the release. I'll verify the versioned image and publish the GitHub Release.
+> 1. Land the release commit on `main`.
+> 2. Push the signed tag with `git push origin vX.Y.Z`.
+> 3. In GitHub Actions, approve the tag run's production deployment. Approve the `main` run separately to publish `latest`. Then tell me to finish the release. I'll verify the versioned image and publish the GitHub Release.

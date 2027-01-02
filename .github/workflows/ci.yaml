@@ -1,0 +1,56 @@
+name: CI
+
+# Pull requests and publishing run the same offline checks.
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      upload-image:
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build AMD64 image
+        id: build
+        run: make build
+
+      - name: Check image toolchain and runtime
+        run: make check-smoke
+
+      - name: Check runtime model configuration
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make check-runtime-config
+
+      - name: Check entrypoint and Git setup
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make check-entrypoint
+
+      - name: Save checked image
+        if: inputs.upload-image
+        run: docker image save --output "$RUNNER_TEMP/agent-base.tar" agent-base:dev
+
+      - name: Upload checked image
+        if: inputs.upload-image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: checked-agent-base
+          path: ${{ runner.temp }}/agent-base.tar
+          if-no-files-found: error
+          compression-level: 1
+          overwrite: true
