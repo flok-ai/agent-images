@@ -47,7 +47,7 @@ jobs:
 
       - name: Upload checked image
         if: inputs.upload-image
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: checked-agent-base
           path: ${{ runner.temp }}/agent-base.tar
