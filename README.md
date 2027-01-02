@@ -85,6 +85,8 @@ To audit the defaults in a built image, run `docker image inspect agent-base:dev
 | `GOOSE_TELEMETRY_ENABLED` | `false` | Disables Goose's anonymous usage telemetry. |
 | `GOOSE_MODEL` | Set at runtime | Selects the model for the run. |
 
+For lower-cost testing and evals, set `GOOSE_MODEL` to a Token Pass model such as `zai/glm-5.3-flash`. See the [bundled provider config](./providers/vercel_ai_gateway_cached.json) for model IDs. To use [Token Pass credits](https://vercel.com/docs/ai-gateway/token-pass), supply an `AI_GATEWAY_API_KEY` from a Vercel team with an active subscription.
+
 ### Headless Execution
 
 Use `goose run` for headless execution. This example uses the default provider with a model and API key supplied at runtime.

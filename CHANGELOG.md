@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Added Vercel Token Pass models to give tests and evals more low-cost model options.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added
